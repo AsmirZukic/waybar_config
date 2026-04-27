@@ -1,0 +1,82 @@
+{
+    "position": "top",
+    "height": 35,
+    "spacing": 0,
+    "modules-left": ["sway/workspaces"],
+    "modules-center": ["clock#center"],
+    "modules-right": [
+        "custom/cpu",
+        "custom/memory",
+        "custom/gpu",
+        "custom/net",
+        "custom/audio",
+        "custom/toggle",
+        "custom/power"
+    ],
+
+	"sway/workspaces": {
+		"disable-scroll": true,
+		"all-outputs": true,
+		"format": "{icon}",
+	 	"persistent_workspaces": {
+	 		"1": [], "2": [], "3": [], "4": [], "5": [], "6": [], "7": [], "8": [], "9": [], "10": []
+	    },
+        "format-icons": {
+            "1": "󰋜", "2": "󰖟", "3": "󰠮", "4": "󰭹", "5": "󱓷", "6": "󱇧", "7": "󰊢", "8": "󰖲", "9": "󰕧", "10": "󰝚"
+        }
+    },
+
+    "clock#center": {
+        "format": "{:%H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+
+    "custom/cpu": {
+        "exec": "usage=$(grep 'cpu ' /proc/stat | awk '{u=($2+$4)*100/($2+$4+$5)} END {printf \"%d\", u}'); if [ -f /tmp/waybar-expanded ]; then echo \"{\\\"text\\\": \\\"󰻠 $usage% · CPU\\\", \\\"class\\\": \\\"expanded\\\"}\"; else echo \"{\\\"text\\\": \\\"󰻠 $usage%\\\", \\\"class\\\": \\\"compact\\\"}\"; fi",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 8
+    },
+
+    "custom/memory": {
+        "exec": "used=$(free -g | awk '/Mem:/ {print $3}'); if [ -f /tmp/waybar-expanded ]; then echo \"{\\\"text\\\": \\\"󰍛 ${used}G · RAM\\\", \\\"class\\\": \\\"expanded\\\"}\"; else echo \"{\\\"text\\\": \\\"󰍛 ${used}G\\\", \\\"class\\\": \\\"compact\\\"}\"; fi",
+        "return-type": "json",
+        "interval": 2,
+        "signal": 8
+    },
+
+    "custom/gpu": {
+        "exec": "usage=$(cat /sys/class/drm/card0/device/gpu_busy_percent 2>/dev/null || echo 0); if [ -f /tmp/waybar-expanded ]; then echo \"{\\\"text\\\": \\\"󰢮 $usage% · GPU\\\", \\\"class\\\": \\\"expanded\\\"}\"; else echo \"{\\\"text\\\": \\\"󰢮 $usage%\\\", \\\"class\\\": \\\"compact\\\"}\"; fi",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 8
+    },
+
+    "custom/net": {
+        "exec": "~/.config/waybar/scripts/net-bandwidth.sh",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 8
+    },
+
+    "custom/audio": {
+        "exec": "vol=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1); mute=$(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}'); [ \"$mute\" = \"yes\" ] && icon='󰖁' || icon=''; if [ -f /tmp/waybar-expanded ]; then echo \"{\\\"text\\\": \\\"$icon $vol · Audio\\\", \\\"class\\\": \\\"expanded\\\"}\"; else echo \"{\\\"text\\\": \\\"$icon $vol\\\", \\\"class\\\": \\\"compact\\\"}\"; fi",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 8
+    },
+
+    "custom/toggle": {
+        "exec": "if [ -f /tmp/waybar-expanded ]; then echo '󰁔'; else echo '󰁍'; fi",
+        "on-click": "if [ -f /tmp/waybar-expanded ]; then rm /tmp/waybar-expanded; else touch /tmp/waybar-expanded; fi; pkill -RTMIN+8 waybar",
+        "interval": 1,
+        "signal": 8,
+        "tooltip": false
+    },
+
+	"custom/power": {
+		"format": "󰐥",
+		"on-click": "true"
+	}
+}
